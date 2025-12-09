@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Affiliate Registration | CapitaNova</title>
+  <link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-sha256@0.9.0/src/sha256.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    const bcrypt = dcodeIO.bcrypt;
+
+    const SUPABASE_URL = 'https://tguqjfjhcuhussgsnyje.supabase.co';
+ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI';    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    emailjs.init({
+      publicKey: "42rjYB4xvA-h5FlkN", // ✅ REPLACE if you change public key
+    });
+  </script>
+</head>
+
+<body class="bg-gray-100 font-sans">
+  <!-- Header -->
+  <header class="bg-white shadow-md">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="index.html" class="flex items-center">
+        <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+        <span class="text-xl font-bold text-dark">CapitaNova</span>
+      </a>
+      <a href="javascript:history.back();" class="text-accent hover:underline flex items-center">
+        <i class="fas fa-arrow-left mr-1"></i> Back
+      </a>
+    </div>
+  </header>
+
+  <!-- Affiliate Registration Form -->
+  <section class="py-12">
+    <div class="container mx-auto px-4 max-w-lg">
+      <div class="bg-white p-8 rounded-xl shadow-md">
+        <h2 class="text-2xl font-bold text-primary mb-6 text-center">Join Our Affiliate Program</h2>
+        <form id="affiliateForm">
+          <div class="mb-4">
+            <label for="fullName" class="block text-gray-700 mb-2">Full Name</label>
+            <input type="text" id="fullName" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required>
+          </div>
+          <div class="mb-4">
+            <label for="email" class="block text-gray-700 mb-2">Email</label>
+            <input type="email" id="email" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required>
+          </div>
+          <div class="mb-4">
+            <label for="phone" class="block text-gray-700 mb-2">Phone Number</label>
+            <input type="tel" id="phone" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required>
+          </div>
+          <div class="mb-4">
+            <label for="password" class="block text-gray-700 mb-2">Password</label>
+            <input type="password" id="password" class="w-full px-4 py-2 border rounded-md" required>
+            <div id="passwordStrength" class="text-sm mt-1"></div>
+          </div>
+          <div class="mb-6">
+            <label for="confirmPassword" class="block text-gray-700 mb-2">Confirm Password</label>
+            <input type="password" id="confirmPassword" class="w-full px-4 py-2 border rounded-md" required>
+            <div id="passwordMatchMessage" class="text-sm mt-1"></div>
+          </div>
+          <div class="mb-6">
+            <label for="referralCode" class="block text-gray-700 mb-2">Referral Code (optional)</label>
+            <input type="text" id="referralCode" class="w-full px-4 py-2 border rounded-md">
+          </div>
+          <button id="submitBtn" type="submit" class="w-full bg-accent text-white py-3 rounded-md font-semibold hover:bg-opacity-90 transition flex items-center justify-center">
+            <span id="btnText">Register & Continue</span>
+            <div id="spinner" class="hidden ml-2 animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+          </button>
+          <div class="mt-4 text-center">
+            <p class="text-gray-600">Already an affiliate? <a href="InvDashLogin.html" class="text-accent font-medium hover:underline">Login here</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-xl text-center">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-accent"></div>
+      <p class="mt-2 text-gray-700">Processing your registration...</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white py-6 mt-10">
+    <div class="container mx-auto px-4 text-center text-white text-opacity-80">
+      &copy; 2023 CapitaNova. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- Main Script -->
+ <script>
+  document.getElementById('password').addEventListener('input', function () {
+    const pwd = this.value;
+    const out = document.getElementById('passwordStrength');
+    let score = 0;
+    if (pwd.length >= 8) score++;
+    if (/[a-z]/.test(pwd)) score++;
+    if (/[A-Z]/.test(pwd)) score++;
+    if (/[0-9]/.test(pwd)) score++;
+    if (/[^a-zA-Z0-9]/.test(pwd)) score++;
+
+    const labels = ['Very Weak','Weak','Medium','Strong','Very Strong'];
+    const colors = ['text-red-600','text-orange-600','text-yellow-600','text-green-600','text-emerald-600'];
+
+    out.textContent = `Strength: ${labels[score-1] || ''}`;
+    out.className = `text-sm mt-1 ${colors[score-1] || ''}`;
+  });
+
+  document.getElementById('confirmPassword').addEventListener('input', () => {
+    const msg = document.getElementById('passwordMatchMessage');
+    if (!document.getElementById('password').value) return;
+    if (document.getElementById('confirmPassword').value !== document.getElementById('password').value) {
+      msg.textContent = "Passwords don't match";
+      msg.className = "text-sm mt-1 text-red-600";
+    } else {
+      msg.textContent = "Passwords match";
+      msg.className = "text-sm mt-1 text-green-600";
+    }
+  });
+
+  function generateReferralCode(fullName) {
+    const initials = fullName.split(' ').map(w => w[0]).join('').toUpperCase();
+    const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return `capita-${initials}${rand}`;
+  }
+
+  function createReferralLink(code) {
+    return `https://capitanova.co.za/InvRegister.html?ref=${code}`;
+  }
+
+  document.getElementById('affiliateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const referralCodeInput = document.getElementById('referralCode').value.trim();
+
+    if (!/^[\w\s']{2,30}$/.test(fullName)) { alert('Name must be 2‑30 chars'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Invalid email'); return; }
+    if (!/^[\d+\s-]{7,20}$/.test(phone)) { alert('Invalid phone'); return; }
+    if (password.length < 8) { alert('Password ≥ 8 chars'); return; }
+    if (password !== confirmPassword) { alert('Passwords differ'); return; }
+
+    document.getElementById('loadingOverlay').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('btnText').textContent = 'Processing…';
+    document.getElementById('spinner').classList.remove('hidden');
+    document.getElementById('submitBtn').disabled = true;
+
+    const hashedPassword = bcrypt.hashSync(password, 10);
+    const myRefCode = generateReferralCode(fullName);
+    const shareLink = createReferralLink(myRefCode);
+
+    try {
+      // 1. Insert new affiliate
+      const { error: insertError } = await supabase.from('affiliates').insert([{
+        full_name: fullName,
+        email,
+        phone,
+        password: hashedPassword,
+        referral_code: referralCodeInput || null,
+        my_referral_code: myRefCode
+      }]);
+
+      if (insertError) throw insertError;
+
+      // 2. If referral was used, update count
+      if (referralCodeInput) {
+        const { data: refUser, error: fetchError } = await supabase
+          .from('affiliates')
+          .select('referral_count')
+          .eq('my_referral_code', referralCodeInput)
+          .single();
+
+        if (fetchError) console.warn('Referrer not found:', fetchError.message);
+        if (refUser) {
+          const updatedCount = (refUser.referral_count || 0) + 1;
+          await supabase
+            .from('affiliates')
+            .update({ referral_count: updatedCount })
+            .eq('my_referral_code', referralCodeInput);
+        }
+      }
+
+      // 3. Send email with referral link
+if (!email || !fullName || !shareLink) {
+  throw new Error("Missing required fields for sending the email.");
+}
+
+console.log("EmailJS sending to:", email);
+console.log("Referral link:", shareLink);
+
+await emailjs.send("service_ekh51pm", "template_z6yh7bw", {
+  to_name: fullName,
+  email: email,
+  referral_link: shareLink
+});
+
+
+      alert("🎉 Registration successful! We've emailed your affiliate link.");
+      window.location.href = 'InvDashLogin.html';
+    } catch (err) {
+  if (err.code === '23505') {
+    // You can also check the `details` to know what field is duplicated
+    if (err.details.includes('(email)')) {
+      alert("⚠️ This email is already registered. Please login instead.");
+    } else if (err.details.includes('(my_referral_code)')) {
+      alert("⚠️ Referral code already exists. Please refresh the page and try again.");
+    } else {
+      alert("⚠️ Duplicate value detected. Please check your details.");
+    }
+  } else {
+    alert('Registration failed: ' + err.message);
+  }
+  console.error(err);
+}
+
+finally {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      document.body.style.overflow = '';
+      document.getElementById('btnText').textContent = 'Register & Continue';
+      document.getElementById('spinner').classList.add('hidden');
+      document.getElementById('submitBtn').disabled = false;
+    }
+  });
+
+  // If referral link exists in URL
+  window.addEventListener('DOMContentLoaded', () => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref) {
+      const rcInput = document.getElementById('referralCode');
+      if (rcInput) {
+        rcInput.value = ref;
+        rcInput.readOnly = true;
+        rcInput.classList.add('bg-gray-100');
+      }
+    }
+  });
+</script>
+
+</body>
+</html>

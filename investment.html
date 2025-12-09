@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapitaNova</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#22c55e',
+                        primaryDark: '#16a34a',
+                        secondary: '#2563eb',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #22c55e 0%, #2563eb 100%);
+        }
+        .dashboard-card {
+            transition: all 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #22c55e;
+            transition: width 0.5s ease;
+        }
+        #mobile-menu {
+            transition: all 0.3s ease;
+        }
+        .floating-whatsapp {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+                        <span class="text-xl font-bold text-dark">CapitaNova</span>
+                    </div>
+
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                    <a href="#how-it-works" class="text-dark hover:text-primary px-3 py-2 font-medium">How It Works</a>
+                    <a href="#faq" class="text-dark hover:text-primary px-3 py-2 font-medium">FAQ</a>
+                    <div class="flex space-x-4">
+                        <a href="InvLogin.html" class="px-4 py-2 border border-transparent rounded-md font-medium text-white bg-primary hover:bg-primaryDark">Login</a>
+                        <a href="InvRegister.html" class="px-4 py-2 border border-transparent rounded-md font-medium text-primary border-primary hover:bg-gray-50">Register</a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex items-center md:hidden">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#how-it-works" class="block px-3 py-2 rounded-md text-base font-medium text-dark hover:text-primary hover:bg-gray-50">How It Works</a>
+                <a href="#testimonials" class="block px-3 py-2 rounded-md text-base font-medium text-dark hover:text-primary hover:bg-gray-50">Testimonials</a>
+                <a href="#faq" class="block px-3 py-2 rounded-md text-base font-medium text-dark hover:text-primary hover:bg-gray-50">FAQ</a>
+                <div class="pt-4 pb-3 border-t border-gray-200">
+                    <div class="flex space-x-4">
+                        <a href="InvLogin.html" class="w-full px-4 py-2 border border-transparent rounded-md font-medium text-white bg-primary hover:bg-primaryDark text-center">Login</a>
+                        <a href="InvRegister.html" class="w-full px-4 py-2 border border-transparent rounded-md font-medium text-primary border-primary hover:bg-gray-50 text-center">Register</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="gradient-bg text-white">
+        <div class="max-w-7xl mx-auto py-16 px-4 sm:py-24 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+                    Earn 30% ROI in Just 7 Days
+                </h1>
+                <p class="mt-6 max-w-2xl mx-auto text-xl">
+                    Invest from as little as R1000 and watch your money grow with our secure, high-yield investment platform.
+                </p>
+                <div class="mt-10 flex justify-center space-x-4">
+                    <a href="InvLogin.html" class="px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-100 md:py-4 md:text-lg md:px-10">
+                        Start Investing
+                    </a>
+                    <a href="#how-it-works" class="px-8 py-3 border border-transparent text-base font-medium rounded-md text-white border-white hover:bg-white hover:bg-opacity-10 md:py-4 md:text-lg md:px-10">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="bg-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="text-center p-6 bg-gray-50 rounded-lg dashboard-card">
+                    <div class="text-4xl font-bold text-primary">R2.4M+</div>
+                    <div class="mt-2 text-gray-600">Paid to Investors</div>
+                </div>
+                <div class="text-center p-6 bg-gray-50 rounded-lg dashboard-card">
+                    <div class="text-4xl font-bold text-primary">30%</div>
+                    <div class="mt-2 text-gray-600">Average ROI</div>
+                </div>
+                <div class="text-center p-6 bg-gray-50 rounded-lg dashboard-card">
+                    <div class="text-4xl font-bold text-primary">7</div>
+                    <div class="mt-2 text-gray-600">Minimum days Investment Term</div>
+                </div>
+                <div class="text-center p-6 bg-gray-50 rounded-lg dashboard-card">
+                    <div class="text-4xl font-bold text-primary">4,200+</div>
+                    <div class="mt-2 text-gray-600">Happy Investors</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div id="how-it-works" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+                    How It Works
+                </h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                    Simple steps to start earning 30% on your investment in just one week
+                </p>
+            </div>
+
+            <div class="mt-16">
+                <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="bg-white p-6 rounded-lg shadow-sm dashboard-card">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <span class="text-xl font-bold">1</span>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="text-lg font-medium text-dark">Register Account</h3>
+                            <p class="mt-2 text-gray-600">
+                                Create your secure account in under 2 minutes with just your email and phone number.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm dashboard-card">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <span class="text-xl font-bold">2</span>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="text-lg font-medium text-dark">Deposit Funds</h3>
+                            <p class="mt-2 text-gray-600">
+                                Invest a minimum of R1000 .
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm dashboard-card">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <span class="text-xl font-bold">3</span>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="text-lg font-medium text-dark">Watch It Grow</h3>
+                            <p class="mt-2 text-gray-600">
+                                Track progress in your dashboard.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm dashboard-card">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <span class="text-xl font-bold">4</span>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="text-lg font-medium text-dark">Withdraw Profits</h3>
+                            <p class="mt-2 text-gray-600">
+                                After investments have matured, withdraw your initial investment plus profit to your bank account.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Investment Calculator -->
+    <div class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:grid lg:grid-cols-2 lg:gap-16">
+                <div class="mb-12 lg:mb-0">
+                    <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+                        Calculate Your Earnings
+                    </h2>
+                    <p class="mt-4 text-xl text-gray-600">
+                        See how much you could earn with our investment plan.
+                    </p>
+                    <div class="mt-8 bg-gray-50 p-6 rounded-lg">
+                        <div class="mb-6">
+                            <label for="investment-amount" class="block text-sm font-medium text-gray-700">Investment Amount (R)</label>
+                            <div class="mt-1 relative rounded-md shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-gray-500 sm:text-sm">R</span>
+                                </div>
+                                <input type="number" id="investment-amount" min="1000" value="1000" class="focus:ring-primary focus:border-primary block w-full pl-10 pr-12 py-3 border-gray-300 rounded-md" placeholder="300">
+                                <div class="absolute inset-y-0 right-0 flex items-center">
+                                    <span class="text-gray-500 sm:text-sm">.00</span>
+                                </div>
+                            </div>
+                            <p class="mt-1 text-sm text-gray-500">Minimum investment: R1000</p>
+                        </div>
+                        <div class="mb-6">
+                            <label for="investment-term" class="block text-sm font-medium text-gray-700">Investment Term</label>
+                            <select id="investment-term" class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-300 focus:outline-none focus:ring-primary focus:border-primary rounded-md">
+                                <option value="7">7 Days (30% ROI)</option>
+                                <option value="14">14 Days (70% ROI)</option>
+                                <option value="30">30 Days (100% ROI)</option>
+                            </select>
+                        </div>
+                        <button id="calculate-btn" class="w-full px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-primary hover:bg-primaryDark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                            Calculate Earnings
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-lg">
+                    <h3 class="text-2xl font-bold text-dark">Your Potential Earnings</h3>
+                    <div class="mt-8 space-y-6">
+                        <div class="flex justify-between items-center py-4 border-b border-gray-200">
+                            <span class="text-gray-600">Investment Amount</span>
+                            <span id="calc-investment" class="font-medium">R1000.00</span>
+                        </div>
+                        <div class="flex justify-between items-center py-4 border-b border-gray-200">
+                            <span class="text-gray-600">Investment Term</span>
+                            <span id="calc-term" class="font-medium">7 Days</span>
+                        </div>
+                        <div class="flex justify-between items-center py-4 border-b border-gray-200">
+                            <span class="text-gray-600">ROI Percentage</span>
+                            <span id="calc-roi" class="font-medium">30%</span>
+                        </div>
+                        <div class="flex justify-between items-center py-4 border-b border-gray-200">
+                            <span class="text-gray-600">Profit Earned</span>
+                            <span id="calc-profit" class="font-medium text-primary">R90.00</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-4">
+                            <span class="text-lg font-medium text-dark">Total Return</span>
+                            <span id="calc-total" class="text-2xl font-bold text-primary">R390.00</span>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <a href="InvLogin.html" class="w-full px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-primary hover:bg-primaryDark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary inline-flex justify-center items-center">
+                            Get Started Now
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- FAQ Section -->
+    <div id="faq" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+                    Frequently Asked Questions
+                </h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                    Everything you need to know about investing with us
+                </p>
+            </div>
+            <div class="mt-12 max-w-3xl mx-auto">
+                <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                    <div class="border-t border-gray-200 divide-y divide-gray-200">
+                        <div class="faq-item">
+                            <button class="faq-question w-full px-6 py-4 text-left text-dark hover:text-primary focus:outline-none">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-medium">How do you generate 30% returns in 7 days?</span>
+                                    <i class="fas fa-chevron-down text-gray-400 transition-transform duration-200"></i>
+                                </div>
+                            </button>
+                            <div class="faq-answer px-6 pb-4 hidden">
+                                <p class="text-gray-600">
+                                    We invest pooled funds in high-frequency trading algorithms and short-term forex arbitrage opportunities that aren't accessible to individual investors. Our team of experienced traders manages all investments to ensure consistent returns.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <button class="faq-question w-full px-6 py-4 text-left text-dark hover:text-primary focus:outline-none">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-medium">What's the minimum and maximum I can invest?</span>
+                                    <i class="fas fa-chevron-down text-gray-400 transition-transform duration-200"></i>
+                                </div>
+                            </button>
+                            <div class="faq-answer px-6 pb-4 hidden">
+                                <p class="text-gray-600">
+                                    The minimum investment is R1000 and the maximum per transaction is R50,000. There's no limit to how many investments you can make, so you can invest multiple times if you wish to invest more than R50,000.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <button class="faq-question w-full px-6 py-4 text-left text-dark hover:text-primary focus:outline-none">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-medium">How long do withdrawals take to process?</span>
+                                    <i class="fas fa-chevron-down text-gray-400 transition-transform duration-200"></i>
+                                </div>
+                            </button>
+                            <div class="faq-answer px-6 pb-4 hidden">
+                                <p class="text-gray-600">
+                                    Withdrawals are processed within 24-48 hours after request. EFT payments typically reflect in your bank account within 1-3 business days depending on your bank. We process withdrawals Monday-Friday between 8am-4pm.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <button class="faq-question w-full px-6 py-4 text-left text-dark hover:text-primary focus:outline-none">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-medium">Is there a referral program?</span>
+                                    <i class="fas fa-chevron-down text-gray-400 transition-transform duration-200"></i>
+                                </div>
+                            </button>
+                            <div class="faq-answer px-6 pb-4 hidden">
+                                <p class="text-gray-600">
+                                    Yes! You earn 10% of whatever your referral invests for their first 3 investments. There's no limit to how much you can earn through referrals. You'll find your unique referral link in your dashboard after registration.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            <!-- Affiliate Program Section -->
+            <div class="py-16 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+                    Earn With Our Affiliate Program
+                </h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                    Refer friends and earn 10% commission on their investments.
+                    Affiliate withdrawals are processed within <span class="font-semibold text-green-600">2 hours</span>.
+                </p>
+            </div>
+
+            <div class="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
+                <div class="bg-gray-50 p-6 rounded-lg shadow-sm dashboard-card">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                        <i class="fas fa-user-plus text-xl"></i>
+                    </div>
+                    <div class="mt-6">
+                        <h3 class="text-lg font-medium text-dark">Sign Up</h3>
+                        <p class="mt-2 text-gray-600">
+                            Register as an affiliate and get your unique referral link
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-lg shadow-sm dashboard-card">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                        <i class="fas fa-share-alt text-xl"></i>
+                    </div>
+                    <div class="mt-6">
+                        <h3 class="text-lg font-medium text-dark">Share</h3>
+                        <p class="mt-2 text-gray-600">
+                            Share your link with friends through social media or email
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-lg shadow-sm dashboard-card">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                        <i class="fas fa-money-bill-wave text-xl"></i>
+                    </div>
+                    <div class="mt-6">
+                        <h3 class="text-lg font-medium text-dark">Earn</h3>
+                        <p class="mt-2 text-gray-600">
+                            Get 10% commission on every investment your referrals make
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <a href="InvDashRegister.html" class="px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primaryDark md:py-4 md:text-lg md:px-10">
+                    Join Affiliate Program
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="gradient-bg text-white">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    Ready to Start Earning?
+                </h2>
+                <p class="mt-6 max-w-2xl mx-auto text-xl">
+                    Join thousands of South Africans growing their wealth with our secure investment platform.
+                </p>
+                <div class="mt-8 flex justify-center space-x-4">
+                    <a href="#" class="px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-100 md:py-4 md:text-lg md:px-10">
+                        Get Started Now
+                    </a>
+                    <a href="#" class="px-8 py-3 border border-transparent text-base font-medium rounded-md text-white border-white hover:bg-white hover:bg-opacity-10 md:py-4 md:text-lg md:px-10">
+                        Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-gray-300">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <div class="flex items-center">
+                        <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+                        <span class="text-xl font-bold text-white">CapitaNova</span>
+                    </div>
+                    <p class="mt-4 text-sm">
+                        South Africa's premier short-term investment platform offering secure, high-yield returns.
+                    </p>
+                </div>
+                <div class="md:col-span-1">
+                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase">Quick Links</h3>
+                    <div class="mt-4 space-y-2">
+                        <a href="#how-it-works" class="text-sm hover:text-white block">How It Works</a>
+                        <a href="#faq" class="text-sm hover:text-white block">FAQ</a>
+                    </div>
+                </div>
+                <div class="md:col-span-1">
+                    <h3 class="text-sm font-semibold text-white tracking-wider uppercase">Legal</h3>
+                    <div class="mt-4 space-y-2">
+                        <a href="#" class="text-sm hover:text-white block">Terms of Service</a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm">
+                    &copy; 2023 CapitaNova. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const faqItem = button.closest('.faq-item');
+                const answer = faqItem.querySelector('.faq-answer');
+                const icon = button.querySelector('i');
+                
+                // Toggle answer visibility
+                answer.classList.toggle('hidden');
+                
+                // Rotate icon
+                icon.classList.toggle('rotate-180');
+                
+                // Close other open FAQs
+                document.querySelectorAll('.faq-item').forEach(item => {
+                    if (item !== faqItem) {
+                        item.querySelector('.faq-answer').classList.add('hidden');
+                        item.querySelector('i').classList.remove('rotate-180');
+                    }
+                });
+            });
+        });
+
+        // Investment calculator
+        document.getElementById('calculate-btn').addEventListener('click', function() {
+            const amount = parseFloat(document.getElementById('investment-amount').value);
+            const term = parseInt(document.getElementById('investment-term').value);
+            
+            let roiPercentage;
+            switch(term) {
+                case 7:
+                    roiPercentage = 30;
+                    break;
+                case 14:
+                    roiPercentage = 70;
+                    break;
+                case 30:
+                    roiPercentage = 100;
+                    break;
+                default:
+                    roiPercentage = 30;
+            }
+            
+            const profit = (amount * roiPercentage) / 100;
+            const total = amount + profit;
+            
+            // Update display
+            document.getElementById('calc-investment').textContent = `R${amount.toFixed(2)}`;
+            document.getElementById('calc-term').textContent = `${term} Days`;
+            document.getElementById('calc-roi').textContent = `${roiPercentage}%`;
+            document.getElementById('calc-profit').textContent = `R${profit.toFixed(2)}`;
+            document.getElementById('calc-total').textContent = `R${total.toFixed(2)}`;
+        });
+
+        // Initialize calculator with default values
+        document.getElementById('calculate-btn').click();
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

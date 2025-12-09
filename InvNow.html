@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Confirm Investment | CapitaNova</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-xl flex flex-col items-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent mb-4"></div>
+      <p class="text-gray-700 font-medium">Processing your investment...</p>
+    </div>
+  </div>
+
+<!-- Header -->
+<header class="bg-white shadow-md">
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center">
+      <a href="index.html" class="flex items-center">
+  <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+  <span class="text-xl font-bold text-dark">CapitaNova</span>
+</a>
+    </div>
+    <a href="InvDashboard.html" class="bg-accent text-white px-4 py-2 rounded-md hover:bg-opacity-90 transition flex items-center">
+      <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+    </a>
+  </div>
+</header>
+
+<!-- Investment Confirmation Form -->
+<section class="py-10">
+  <div class="container mx-auto px-4 max-w-xl">
+    <div class="bg-white p-6 rounded-lg shadow">
+      <h2 class="text-2xl font-bold text-primary mb-4">Confirm Your Investment</h2>
+
+      <form id="investmentForm" onsubmit="submitInvestment(event)">
+        <!-- Selected Plan -->
+        <div class="mb-4">
+          <label class="block text-gray-700 mb-1">Selected Plan</label>
+          <select id="selectedPlan" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required>
+            <option value="">-- Choose Plan --</option>
+            <option value="Weekly Booster">Weekly Booster (30% / 7 Days)</option>
+            <option value="Biweekly Growth">Biweekly Growth (70% / 14 Days)</option>
+            <option value="Monthly Max">Monthly Max (100% / 30 Days)</option>
+          </select>
+        </div>
+
+        <!-- Investment Amount -->
+        <div class="mb-4">
+          <label class="block text-gray-700 mb-1">Amount to Invest (Rands)</label>
+          <div class="relative">
+            <input type="number" id="amount" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" 
+                   min="1000" placeholder="1000+" required 
+                   oninput="validateAmount(this)"/>
+            <div class="absolute right-3 top-2 text-gray-400">ZAR</div>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Minimum investment: R1000</p>
+          <p id="amountError" class="hidden text-sm text-red-600 mt-1">
+            Minimum investment amount is R1000
+          </p>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="mb-6">
+          <label class="block text-gray-700 mb-1">Payment Method</label>
+          <select id="paymentMethod" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required>
+            <option value="">-- Select Payment Method --</option>
+            <option value="EFT">Bank Transfer (EFT)</option>
+          </select>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="w-full bg-accent text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition">
+          <i class="fas fa-check-circle mr-2"></i> Submit
+        </button>
+      </form>
+
+      <!-- Success Message -->
+     <div id="successMsg" class="hidden mt-6 text-green-600 text-center font-medium">
+            Your investment request has been submitted successfully.<br/>
+            Kindly check your email for further instructions.
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-primary text-white py-6 mt-10">
+  <div class="text-center text-white text-opacity-80">
+    &copy; 2023 CapitaNova. All rights reserved.
+  </div>
+</footer>
+
+<!-- Supabase + EmailJS Script -->
+<script>
+  const SUPABASE_URL = 'https://tguqjfjhcuhussgsnyje.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  emailjs.init("42rjYB4xvA-h5FlkN");
+
+  function validateAmount(input) {
+    const amount = parseFloat(input.value);
+    const errorElement = document.getElementById('amountError');
+    if (amount < 1000) {
+      input.classList.add('border-red-500');
+      errorElement.classList.remove('hidden');
+    } else {
+      input.classList.remove('border-red-500');
+      errorElement.classList.add('hidden');
+    }
+  }
+
+  async function submitInvestment(event) {
+    event.preventDefault();
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.remove('hidden');
+
+    const plan = document.getElementById('selectedPlan').value;
+    const amount = parseFloat(document.getElementById('amount').value);
+    const payment = document.getElementById('paymentMethod').value;
+
+    if (!plan || amount < 1000 || !payment) {
+      validateAmount(document.getElementById('amount'));
+      overlay.classList.add('hidden');
+      return;
+    }
+
+    const { data: { session }, error: authError } = await supabase.auth.getSession();
+    if (authError || !session) {
+      overlay.classList.add('hidden');
+      alert('You must be logged in to invest.');
+      window.location.href = "InvLogin.html";
+      return;
+    }
+
+    const userId = session.user.id;
+    const userEmail = session.user.email;
+    const investmentCode = `INV${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+    let roi = 0, duration = 0;
+    if (plan === "Weekly Booster") {
+      roi = 30; duration = 7;
+    } else if (plan === "Biweekly Growth") {
+      roi = 70; duration = 14;
+    } else if (plan === "Monthly Max") {
+      roi = 100; duration = 30;
+    }
+
+    const startDate = new Date();
+    const endDate = new Date();
+    endDate.setDate(startDate.getDate() + duration);
+
+    const { error: insertError } = await supabase.from('investments').insert([{
+      user_id: userId,
+      plan_name: plan,
+      amount: amount,
+      roi: roi,
+      duration_days: duration,
+      start_date: startDate.toISOString(),
+      end_date: endDate.toISOString(),
+      // status: 'active',
+      status: 'pending',
+      payment_method: payment,
+      investment_code: investmentCode
+    }]);
+
+    if (insertError) {
+      console.error(insertError);
+      overlay.classList.add('hidden');
+      alert("An error occurred while processing your investment.");
+      return;
+    }
+
+    const emailParams = {
+      email: userEmail,            // IMPORTANT: make sure this matches your EmailJS template variable for recipient email
+      to_name: "Investor",
+      investment_code: investmentCode,
+      contact_number: "060 000 0000",
+      plan_name: plan,
+      amount: `R${amount}`,
+      roi: `${roi}%`,
+      duration_days: duration,
+      start_date: startDate.toDateString(),
+      end_date: endDate.toDateString(),
+      payment_method: payment
+    };
+
+    console.log("Sending confirmation email with params:", emailParams);
+
+    emailjs.send("service_ekh51pm", "template_m8pb3pf", emailParams)
+      .then(() => {
+        document.getElementById('investmentForm').reset();
+        document.getElementById('successMsg').classList.remove('hidden');
+        overlay.classList.add('hidden');
+      })
+      .catch((err) => {
+        console.error('Email failed:', err);
+        overlay.classList.add('hidden');
+        alert('Investment saved but email failed to send.');
+      });
+  }
+</script>
+
+
+</body>
+</html>

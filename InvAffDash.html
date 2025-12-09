@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affiliate Dashboard | CapitaNova</title>
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:   '#1a365d',
+            secondary: '#2f855a',
+            accent:    '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <!-- Small utility style -->
+  <style>
+    .gradient-bg{background:linear-gradient(135deg,#1a365d 0%,#2f855a 100%)}
+  </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<!-----------  HEADER  ----------->
+<header class="bg-white shadow-md">
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center">
+      <a href="index.html" class="flex items-center">
+  <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+  <span class="text-xl font-bold text-dark">CapitaNova</span>
+</a>
+
+    </div>
+    <!-- simple logout button (handled by JS) -->
+    <button id="logoutBtn" class="flex items-center bg-red-500 text-white px-4 py-2 rounded-md hover:bg-opacity-90 transition">
+      <i class="fas fa-sign-out-alt mr-2"></i> Logout
+    </button>
+  </div>
+</header>
+
+<!-----------  MAIN DASHBOARD  ----------->
+<section class="py-10">
+  <div class="container mx-auto px-4">
+
+    <div class="mb-8 text-center">
+      <h2 class="text-3xl font-bold text-primary">Affiliate Dashboard</h2>
+      <p class="text-gray-600">Track your referrals and earnings</p>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+      <div class="bg-white p-6 rounded-lg shadow flex items-center">
+        <div class="p-3 rounded-full bg-blue-100 text-primary mr-4">
+          <i class="fas fa-users text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-sm text-gray-500">Total Referrals</h3>
+          <p class="text-2xl font-bold text-accent" id="totalReferrals">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow flex items-center">
+        <div class="p-3 rounded-full bg-green-100 text-secondary mr-4">
+          <i class="fas fa-coins text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-sm text-gray-500">Total Earnings</h3>
+          <p class="text-2xl font-bold text-accent" id="totalEarnings">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow flex items-center">
+        <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+          <i class="fas fa-wallet text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-sm text-gray-500">Withdrawn</h3>
+          <p class="text-2xl font-bold text-accent" id="totalWithdrawn">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow flex items-center">
+        <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+          <i class="fas fa-bullseye text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-sm text-gray-500">Conversion Rate</h3>
+          <p class="text-2xl font-bold text-accent" id="conversionRate">0%</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REFERRAL LINK -->
+    <div class="bg-white p-6 rounded-lg shadow mb-10">
+      <h3 class="text-xl font-semibold text-primary mb-4">Your Referral Link</h3>
+
+      <div class="flex flex-col md:flex-row gap-4">
+        <div class="relative flex-grow">
+          <input id="refLink" type="text" readonly
+                 class="w-full px-4 py-3 border rounded-md text-gray-700 bg-gray-50">
+          <div id="copySuccess" class="hidden absolute right-3 top-3 text-green-500">
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+        <button onclick="copyReferral()" class="bg-accent text-white px-6 py-3 rounded-md hover:bg-opacity-90 transition flex items-center">
+          <i class="fas fa-copy mr-2"></i> Copy Link
+        </button>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER: RECENT REFERRALS TABLE -->
+    <div class="bg-white p-6 rounded-lg shadow mb-10 overflow-auto">
+      <h3 class="text-xl font-semibold text-primary mb-4">Recent Referrals</h3>
+      <table class="min-w-full text-sm text-left text-gray-600">
+        <thead class="bg-gray-100 text-gray-700">
+          <tr><th class="px-4 py-2">Name</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Commission</th></tr>
+        </thead>
+        <tbody>
+          <tr id="noReferrals"><td colspan="4" class="px-4 py-4 text-center text-gray-500">Loading referrals…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center">
+    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent mb-4"></div>
+    <p class="text-gray-700">Loading your affiliate data…</p>
+  </div>
+</div>
+
+<footer class="bg-primary text-white py-6 mt-10 text-center text-white/80">
+  &copy; 2023 CapitaNova. All rights reserved.
+</footer>
+
+<!-- Libs -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  /* ---------- Supabase client ---------- */
+  const SUPABASE_URL = 'https://tguqjfjhcuhussgsnyje.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  /* ---------- Copy referral link ---------- */
+  function copyReferral() {
+    const el   = document.getElementById('refLink');
+    el.select(); el.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(el.value);
+    const tick = document.getElementById('copySuccess');
+    tick.classList.remove('hidden');
+    setTimeout(() => tick.classList.add('hidden'), 2000);
+  }
+
+  /* ---------- Logout helper ---------- */
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+  });
+
+  /* ---------- Main ---------- */
+  document.addEventListener('DOMContentLoaded', async () => {
+    const loading = document.getElementById('loadingOverlay');
+    loading.classList.remove('hidden');
+
+    /* stay informed of sign‑out */
+    sb.auth.onAuthStateChange((evt, session) => {
+      if (evt === 'SIGNED_OUT') {
+        window.location.replace('InvDashLogin.html');
+      }
+    });
+
+    try {
+      /* restore session */
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        window.location.replace('InvDashLogin.html');
+        return;
+      }
+      const user = session.user;
+
+      /* fetch affiliate stats */
+      const { data, error } = await sb
+        .from('affiliates')
+        .select('my_referral_code, total_referrals, total_earnings, total_withdrawn')
+        .eq('email', user.email)
+        .single();
+
+      if (error) throw error;
+
+      /* fill UI */
+      document.getElementById('refLink').value           = `https://capitanova.co.za/affiliate-registration.html?ref=${data.my_referral_code}`;
+      document.getElementById('totalReferrals').textContent = data.total_referrals   ?? 0;
+      document.getElementById('totalEarnings').textContent  = `R${data.total_earnings ?? 0}`;
+      document.getElementById('totalWithdrawn').textContent = `R${data.total_withdrawn ?? 0}`;
+      document.getElementById('conversionRate').textContent = '35%';
+
+      /* chart stub (replace data array) */
+      const ctx = document.createElement('canvas');
+      ctx.id = 'referralsChart';
+      document.querySelector('.bg-white.p-6.rounded-lg.shadow.mb-10')
+              .insertAdjacentElement('afterend', ctx);
+
+      new Chart(ctx, {
+        type:'bar',
+        data:{labels:['Jul','Aug','Sep','Oct','Nov','Dec'],
+              datasets:[{label:'Referrals',
+                         data:[0,0,0,0,0,0], /* replace */
+                         backgroundColor:'#38a169', borderRadius:4}]},
+        options:{responsive:true, plugins:{legend:{display:false}},
+                 scales:{y:{beginAtZero:true}}}
+      });
+
+    } catch (err) {
+      console.error('Dashboard error:', err);
+      alert('Failed to load dashboard.');
+    } finally {
+      loading.classList.add('hidden');
+    }
+  });
+</script>
+</body>
+</html>

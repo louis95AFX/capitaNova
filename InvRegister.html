@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapitaNova</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://tguqjfjhcuhussgsnyje.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI';
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+
+  <!-- ✅ Tailwind CDN first -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ✅ Then your Tailwind config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a365d 0%, #2f855a 100%);
+        }
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .trust-badge {
+            transition: all 0.3s ease;
+        }
+        .trust-badge:hover {
+            transform: scale(1.05);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        #calculatorResult {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="font-sans bg-gray-50">
+    <!-- Header/Navigation -->
+  <header class="bg-white shadow-md">
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    
+    <!-- logo -->
+    <div class="flex-shrink-0 flex items-center">
+      <a href="index.html" class="flex items-center">
+  <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+  <span class="text-xl font-bold text-dark">CapitaNova</span>
+</a>
+
+    </div>
+
+    <!-- back button -->
+    <div class="flex items-center space-x-4">
+      <a href="javascript:history.back();" 
+         class="flex items-center bg-accent text-white px-4 py-2 rounded-md hover:bg-opacity-90 transition">
+        <i class="fas fa-arrow-left mr-2"></i>
+        Back
+      </a>
+    </div>
+
+  </div>
+</header>
+
+<!-- Registration Form -->
+  <section class="py-16">
+    <div class="container mx-auto px-4 max-w-md">
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="gradient-bg text-white py-4 px-6 text-center">
+          <h2 class="text-2xl font-bold">Create Your Account</h2>
+          <p class="text-white text-opacity-90">Start investing in just a few minutes</p>
+        </div>
+        <div class="p-6">
+          <form id="registrationForm">
+            <div class="mb-4">
+              <label class="block text-gray-700 mb-2" for="fullName">Full Name</label>
+              <input type="text" id="fullName" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-accent" required>
+            </div>
+            <div class="mb-4">
+              <label class="block text-gray-700 mb-2" for="email">Email Address</label>
+              <input type="email" id="email" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-accent" required>
+            </div>
+            <div class="mb-4">
+              <label class="block text-gray-700 mb-2" for="phone">Phone Number</label>
+              <input type="tel" id="phone" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-accent" required>
+            </div>
+            <div class="mb-4 relative">
+              <label class="block text-gray-700 mb-2" for="password">Password</label>
+              <div class="relative">
+                <input type="password" id="password" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-accent" required onkeyup="checkPasswordStrength()">
+                <i class="fas fa-eye absolute right-3 top-3 cursor-pointer text-gray-500" onclick="togglePasswordVisibility('password')"></i>
+              </div>
+              <div id="passwordStrength" class="text-xs mt-1"></div>
+            </div>
+            <div class="mb-6 relative">
+              <label class="block text-gray-700 mb-2" for="confirmPassword">Confirm Password</label>
+              <div class="relative">
+                <input type="password" id="confirmPassword" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-accent" required>
+                <i class="fas fa-eye absolute right-3 top-3 cursor-pointer text-gray-500" onclick="togglePasswordVisibility('confirmPassword')"></i>
+              </div>
+            </div>
+            <div class="mb-4">
+              <input type="checkbox" id="terms" class="mr-2" required>
+              <label for="terms" class="text-gray-700">I agree to the <a href="TC.html" class="text-accent hover:underline">Terms of Service</a> and <a href="PP.html" class="text-accent hover:underline">Privacy Policy</a></label>
+            </div>
+            <button type="submit" class="w-full bg-accent text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition">Create Account</button>
+          </form>
+          <div class="mt-4 text-center">
+            <p class="text-gray-600">Already have an account? <a href="InvLogin.html" class="text-accent font-medium hover:underline">Login here</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+  function checkPasswordStrength() {
+    const password = document.getElementById('password').value;
+    const strengthText = document.getElementById('passwordStrength');
+    
+    // Reset
+    strengthText.textContent = '';
+    strengthText.className = 'text-xs mt-1';
+    
+    if (!password) return;
+    
+    // Check password strength
+    const hasMinLength = password.length >= 8;
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    const strength = [hasMinLength, hasUpperCase, hasLowerCase, hasNumbers, hasSpecial].filter(Boolean).length;
+    
+    if (strength < 3) {
+      strengthText.textContent = 'Weak password';
+      strengthText.className += ' text-red-500';
+    } else if (strength < 5) {
+      strengthText.textContent = 'Medium password';
+      strengthText.className += ' text-yellow-500';
+    } else {
+      strengthText.textContent = 'Strong password';
+      strengthText.className += ' text-green-500';
+    }
+  }
+
+  function togglePasswordVisibility(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = field.nextElementSibling;
+    if (field.type === 'password') {
+      field.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      field.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+
+  document.getElementById('registrationForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (password !== confirmPassword) {
+      alert('Passwords do not match!');
+      return;
+    }
+    
+    // Check password meets minimum requirements
+    if (password.length < 8 || 
+        !/[A-Z]/.test(password) || 
+        !/[a-z]/.test(password) || 
+        !/\d/.test(password) || 
+        !/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      alert('Password must be at least 8 characters long and contain:\n- Uppercase letter\n- Lowercase letter\n- Number\n- Special character');
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: phone
+        }
+      }
+    });
+
+    if (error) {
+      alert('Registration failed: ' + error.message);
+      console.error(error);
+    } else {
+      alert('Registration successful! 🎉 Please check your email to confirm your account.');
+    }
+  });
+</script>
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex-shrink-0 flex items-center">
+        <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+        <span class="text-xl font-bold text-dark">CapitaNova</span>
+        </div>
+                    <p class="text-white text-opacity-80">South Africa's premier high-return investment platform helping individuals grow their wealth.</p>
+                </div>
+            
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Legal</h3>
+                    <ul class="space-y-2">
+                        <li><a href="TC.html" class="text-white text-opacity-80 hover:text-opacity-100 transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-white border-opacity-20 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-white text-opacity-70 mb-4 md:mb-0">© 2023 CapitaNova. All rights reserved.</p>
+              
+            </div>
+        </div>
+    </footer>
+
+    
+</body>
+</html>

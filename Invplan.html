@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapitaNova</title>
+
+  <!-- ✅ Tailwind CDN first -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ✅ Then your Tailwind config -->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a365d 0%, #2f855a 100%);
+        }
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .trust-badge {
+            transition: all 0.3s ease;
+        }
+        .trust-badge:hover {
+            transform: scale(1.05);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        #calculatorResult {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="font-sans bg-gray-50">
+    <!-- Header/Navigation -->
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+               <a href="index.html" class="flex items-center">
+                <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+                <span class="text-xl font-bold text-dark">CapitaNova</span>
+                </a>
+            </div>
+            <nav class="hidden md:flex space-x-8">
+                <a href="#home" class="text-primary hover:text-accent font-medium">Home</a>
+                <a href="#plans" class="text-primary hover:text-accent font-medium">Investment Plans</a>
+                <a href="#how-it-works" class="text-primary hover:text-accent font-medium">How It Works</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+  <a href="index.html" class="text-primary hover:text-accent transition text-xl">
+    <i class="fas fa-home"></i>
+  </a>
+  <button class="md:hidden text-primary">
+    <i class="fas fa-bars text-xl"></i>
+  </button>
+</div>
+
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="gradient-bg text-white py-16 md:py-24">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0">
+                <h1 class="text-4xl md:text-5xl font-bold mb-6">Grow Your Money With <span class="text-accent">CapitaNova</span></h1>
+                <p class="text-xl mb-8">Join South Africa's most trusted investment platform with great returns.</p>
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="#plans" class="bg-accent text-white px-6 py-3 rounded-md text-center font-medium hover:bg-opacity-90 transition">View Plans</a>
+                    <a href="#how-it-works" class="bg-white text-primary px-6 py-3 rounded-md text-center font-medium hover:bg-opacity-90 transition">How It Works</a>
+                </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center">
+                <div class="bg-white bg-opacity-10 p-6 rounded-xl backdrop-blur-sm border border-white border-opacity-20 max-w-md">
+                    <h3 class="text-xl font-bold mb-4">ROI Calculator</h3>
+                    <div class="mb-4">
+                        <label class="block mb-2">Select Plan</label>
+                        <select id="planSelect" class="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded-md px-4 py-2 text-white">
+                            <option value="0.30">Weekly Booster (30% in 7 days)</option>
+                            <option value="0.70">Biweekly Growth (70% in 14 days)</option>
+                            <option value="1.50">Monthly Max (100% in 30 days)</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block mb-2">Investment Amount (R)</label>
+                        <input type="number" id="investmentAmount" class="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded-md px-4 py-2 text-white" placeholder="e.g. 5000" min="1000">
+                    </div>
+                    <button onclick="calculateROI()" class="w-full bg-accent text-white py-2 rounded-md mb-4 hover:bg-opacity-90 transition">Calculate Returns</button>
+                    <div id="calculatorResult" class="bg-primary bg-opacity-50 p-4 rounded-md hidden">
+                        <p class="font-medium">Estimated Return: <span id="returnAmount" class="font-bold">R0</span></p>
+                        <p class="text-sm">Total Payout: <span id="totalPayout" class="font-bold">R0</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badges -->
+    <div class="bg-gray-100 py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16">
+                <div class="trust-badge flex flex-col items-center">
+                    <i class="fas fa-shield-alt text-4xl text-accent mb-2"></i>
+                    <span class="text-primary font-medium">Secure Platform</span>
+                </div>
+                <div class="trust-badge flex flex-col items-center">
+                    <i class="fas fa-lock text-4xl text-accent mb-2"></i>
+                    <span class="text-primary font-medium">SSL Encrypted</span>
+                </div>
+                <div class="trust-badge flex flex-col items-center">
+                    <i class="fas fa-users text-4xl text-accent mb-2"></i>
+                    <span class="text-primary font-medium">10,000+ Investors</span>
+                </div>
+                <div class="trust-badge flex flex-col items-center">
+                    <i class="fas fa-rand-sign text-4xl text-accent mb-2"></i>
+                    <span class="text-primary font-medium">ZAR Payments</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Investment Plans -->
+    <section id="plans" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-primary mb-4">Our Investment Plans</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Choose the perfect plan that matches your financial goals and investment horizon.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Weekly Booster Plan -->
+                <div class="plan-card bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition duration-300">
+                    <div class="bg-primary text-white py-4 px-6">
+                        <h3 class="text-xl font-bold">Weekly Booster</h3>
+                        <p class="text-accent font-medium">7 Days Investment</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-center mb-6">
+                            <span class="text-4xl font-bold text-secondary">30%</span>
+                            <span class="text-gray-600">ROI</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Minimum: <span class="font-medium">R1000</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Duration: <span class="font-medium">7 Days</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Payout: <span class="font-medium">24-48 hrs after maturity</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Principal: <span class="font-medium">Returned with profit</span></span>
+                            </li>
+                        </ul>
+                        <a href="InvNow.html" class="block w-full bg-primary text-white text-center py-3 rounded-md hover:bg-opacity-90 transition">Invest Now</a>
+                    </div>
+                </div>
+                
+                <!-- Biweekly Growth Plan -->
+                <div class="plan-card bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition duration-300">
+                    <div class="bg-primary text-white py-4 px-6">
+                        <h3 class="text-xl font-bold">Biweekly Growth</h3>
+                        <p class="text-accent font-medium">14 Days Investment</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-center mb-6">
+                            <span class="text-4xl font-bold text-secondary">70%</span>
+                            <span class="text-gray-600">ROI</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Minimum: <span class="font-medium">R1000</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Duration: <span class="font-medium">14 Days</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Payout: <span class="font-medium">24-48 hrs after maturity</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Principal: <span class="font-medium">Returned with profit</span></span>
+                            </li>
+                        </ul>
+                        <a href="InvNow.html" class="block w-full bg-accent text-white text-center py-3 rounded-md hover:bg-opacity-90 transition">Invest Now</a>
+                    </div>
+                </div>
+                
+                <!-- Monthly Max Plan -->
+                <div class="plan-card bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition duration-300">
+                    <div class="bg-primary text-white py-4 px-6">
+                        <h3 class="text-xl font-bold">Monthly Max</h3>
+                        <p class="text-accent font-medium">30 Days Investment</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-center mb-6">
+                            <span class="text-4xl font-bold text-secondary">100%</span>
+                            <span class="text-gray-600">ROI</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Minimum: <span class="font-medium">R1000</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Duration: <span class="font-medium">30 Days</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Payout: <span class="font-medium">24-48 hrs after maturity</span></span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check-circle text-accent mr-2"></i>
+                                <span>Principal: <span class="font-medium">Returned with profit</span></span>
+                            </li>
+                        </ul>
+                        <a href="InvNow.html" class="block w-full bg-primary text-white text-center py-3 rounded-md hover:bg-opacity-90 transition">Invest Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Preview -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-primary mb-4"> Example of Investment Dashboard</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Track all your investments in one place with our intuitive dashboard</p>
+            </div>
+            
+            <div class="bg-gray-50 rounded-xl p-6 shadow-inner max-w-4xl mx-auto">
+                <div class="flex border-b border-gray-200 mb-6">
+                    <button class="tab-button active px-4 py-2 font-medium text-primary border-b-2 border-accent">Active Investments</button>
+                    <button class="tab-button px-4 py-2 font-medium text-gray-500">Deposit History</button>
+                    <button class="tab-button px-4 py-2 font-medium text-gray-500">Withdrawals</button>
+                </div>
+                
+                <div class="tab-content active">
+                    <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                            <div class="mb-4 md:mb-0">
+                                <h3 class="font-bold text-lg">Biweekly Growth</h3>
+                                <p class="text-gray-600">Invested: R5000 | ROI: 70%</p>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="mr-6">
+                                    <p class="text-sm text-gray-500">Time Remaining</p>
+                                    <p class="font-bold">5 days 12 hours</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">Estimated Payout</p>
+                                    <p class="font-bold text-secondary">R8500</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5 mt-3">
+                            <div class="bg-accent h-2.5 rounded-full" style="width: 65%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                            <div class="mb-4 md:mb-0">
+                                <h3 class="font-bold text-lg">Weekly Booster</h3>
+                                <p class="text-gray-600">Invested: R3000 | ROI: 30%</p>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="mr-6">
+                                    <p class="text-sm text-gray-500">Time Remaining</p>
+                                    <p class="font-bold">1 day 3 hours</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">Estimated Payout</p>
+                                    <p class="font-bold text-secondary">R3900</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5 mt-3">
+                            <div class="bg-accent h-2.5 rounded-full" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content">
+                    <p class="text-center py-8 text-gray-500">Your deposit history will appear here</p>
+                </div>
+                
+                <div class="tab-content">
+                    <p class="text-center py-8 text-gray-500">Your withdrawal history will appear here</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+                        <span class="text-xl font-bold text-dark">CapitaNova</span>
+                    </div>
+                    <p class="text-white text-opacity-80">South Africa's premier high-return investment platform helping individuals grow their wealth.</p>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-white border-opacity-20 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-white text-opacity-70 mb-4 md:mb-0">© 2023 CapitaNova All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ROI Calculator
+        function calculateROI() {
+            const roiRate = parseFloat(document.getElementById('planSelect').value);
+            const amount = parseFloat(document.getElementById('investmentAmount').value);
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid investment amount');
+                return;
+            }
+            
+            const returnAmount = amount * roiRate;
+            const totalPayout = amount + returnAmount;
+            
+            document.getElementById('returnAmount').textContent = 'R' + returnAmount.toFixed(2);
+            document.getElementById('totalPayout').textContent = 'R' + totalPayout.toFixed(2);
+            
+            const resultDiv = document.getElementById('calculatorResult');
+            resultDiv.classList.remove('hidden');
+        }
+        
+        // Tab functionality
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabContainer = button.closest('.flex');
+                const tabContents = tabContainer.nextElementSibling.parentElement.querySelectorAll('.tab-content');
+                
+                // Remove active class from all buttons and contents
+                tabContainer.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.classList.remove('text-primary');
+                    btn.classList.remove('border-accent');
+                    btn.classList.add('text-gray-500');
+                });
+                
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Add active class to clicked button and corresponding content
+                button.classList.add('active', 'text-primary', 'border-b-2', 'border-accent');
+                button.classList.remove('text-gray-500');
+                
+                const tabIndex = Array.from(tabContainer.children).indexOf(button);
+                tabContents[tabIndex].classList.add('active');
+            });
+        });
+        
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const icon = question.querySelector('i');
+                
+                answer.classList.toggle('hidden');
+                icon.classList.toggle('rotate-180');
+            });
+        });
+        
+        // Mobile menu toggle (would need implementation)
+        document.querySelector('.md\\:hidden').addEventListener('click', function() {
+            // This would toggle a mobile menu in a real implementation
+            alert('Mobile menu would open here in a full implementation');
+        });
+    </script>
+</body>
+</html>

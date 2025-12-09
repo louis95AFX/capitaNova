@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Confirmed | CapitaNova</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #1a365d 0%, #2f855a 100%);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes checkmark {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .card {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+    .checkmark {
+      animation: checkmark 0.8s ease-out;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen text-white">
+
+  <div class="card bg-white text-gray-900 p-10 rounded-2xl shadow-lg max-w-md w-full text-center">
+    <img src="CapitaNova.png" alt="CapitaNova Logo" class="mx-auto h-12 mb-4">
+    <div class="checkmark text-5xl text-green-500 mb-4">✓</div>
+    <h1 class="text-2xl font-bold mb-4">Email Confirmed</h1>
+    <p class="mb-6 text-gray-600">Your email has been successfully verified. You can now log in to your account.</p>
+    <a href="InvLogin.html" class="btn-primary inline-block text-white px-6 py-3 rounded-md font-semibold transition duration-300">Go to Login</a>
+  </div>
+
+  <footer class="absolute bottom-4 w-full text-center text-white text-opacity-70 text-sm">
+    &copy; 2023 CapitaNova. All rights reserved.
+  </footer>
+
+</body>
+</html>

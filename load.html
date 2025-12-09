@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coming Soon | CapitaNova</title>
+  <link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white shadow-md">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex items-center">
+        <a href="#" class="flex items-center">
+          <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+          <span class="text-xl font-bold text-primary">CapitaNova</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow flex items-center justify-center py-12">
+    <div class="text-center max-w-2xl px-4">
+      <div class="bg-white p-8 rounded-xl shadow-md">
+        <h1 class="text-4xl md:text-5xl font-bold text-primary mb-6">Coming Soon</h1>
+        <p class="text-lg text-gray-600 mb-8">We're working hard to bring you something amazing. Stay tuned!</p>
+        
+        <!-- Countdown Timer -->
+        <div class="mb-8">
+          <h2 class="text-xl font-semibold text-primary mb-4">Launching in:</h2>
+          <div class="flex justify-center space-x-4">
+            <div class="text-center">
+              <div class="text-3xl font-bold text-accent bg-gray-100 rounded-lg px-4 py-2" id="days">00</div>
+              <div class="text-sm text-gray-600 mt-1">Days</div>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-accent bg-gray-100 rounded-lg px-4 py-2" id="hours">00</div>
+              <div class="text-sm text-gray-600 mt-1">Hours</div>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-accent bg-gray-100 rounded-lg px-4 py-2" id="minutes">00</div>
+              <div class="text-sm text-gray-600 mt-1">Minutes</div>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-accent bg-gray-100 rounded-lg px-4 py-2" id="seconds">00</div>
+              <div class="text-sm text-gray-600 mt-1">Seconds</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Set the countdown date (current time + 48 hours)
+    const countdownDate = new Date();
+    countdownDate.setHours(countdownDate.getHours() + 48);
+
+    // Update the countdown every second
+    const timer = setInterval(function() {
+      const now = new Date().getTime();
+      const distance = countdownDate - now;
+
+      // Calculate days, hours, minutes, seconds
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      // Display the result
+      document.getElementById("days").innerHTML = days.toString().padStart(2, "0");
+      document.getElementById("hours").innerHTML = hours.toString().padStart(2, "0");
+      document.getElementById("minutes").innerHTML = minutes.toString().padStart(2, "0");
+      document.getElementById("seconds").innerHTML = seconds.toString().padStart(2, "0");
+
+      // If the countdown is finished
+      if (distance < 0) {
+        clearInterval(timer);
+        document.getElementById("days").innerHTML = "00";
+        document.getElementById("hours").innerHTML = "00";
+        document.getElementById("minutes").innerHTML = "00";
+        document.getElementById("seconds").innerHTML = "00";
+      }
+    }, 1000);
+  </script>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white py-6">
+    <div class="container mx-auto px-4 text-center text-white text-opacity-80">
+      &copy; 2023 CapitaNova. All rights reserved.
+    </div>
+  </footer>
+</body>
+</html>

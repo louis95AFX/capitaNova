@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard | CapitaNova</title>
+  <!-- ✅ Favicon Link -->
+  <link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    html { scroll-behavior: smooth; }
+    .gradient-bg { background: linear-gradient(135deg, #1a365d 0%, #2f855a 100%); }
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .pulse { animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<!-- Header -->
+<header class="bg-white shadow-md">
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center">
+      <a href="index.html" class="flex items-center">
+  <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+  <span class="text-xl font-bold text-dark">CapitaNova</span>
+</a>
+
+    </div>
+    <a href="index.html" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
+      <i class="fas fa-sign-out-alt mr-1"></i> Logout
+    </a>
+  </div>
+</header>
+
+<!-- Dashboard Section -->
+<section class="py-10">
+  <div class="container mx-auto px-4">
+    <div class="mb-8 text-center">
+      <h2 class="text-3xl font-bold text-primary">Welcome, <span id="welcomeName">Investor</span></h2>
+      <p class="text-gray-600">Here’s your investment summary</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-white p-6 rounded-lg shadow text-center card-hover">
+        <h3 class="text-sm text-gray-500 mb-1">Account Balance</h3>
+        <p class="text-2xl font-bold text-accent account-balance">R0.00</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow text-center">
+        <h3 class="text-sm text-gray-500 mb-1">Total Invested</h3>
+        <p id="totalInvested" class="text-2xl font-bold text-accent">R0.00</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow text-center">
+        <h3 class="text-sm text-gray-500 mb-1">Affiliate Earnings</h3>
+        <p class="text-2xl font-bold text-accent">R0.00</p>
+      </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="bg-white p-6 rounded-lg shadow mb-10">
+      <div class="mb-2 flex justify-between">
+        <span class="text-sm text-gray-600">Growth (<span class="investment-progress-label">0%</span>)</span>
+        <span class="text-sm font-medium text-accent investment-progress-amount">R0.00 / R0.00</span>
+      </div>
+      <div class="w-full bg-gray-200 rounded-full h-2.5">
+        <div class="bg-accent h-2.5 rounded-full investment-progress-bar" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Active Investments Section -->
+    <div id="activeInvestments"></div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white p-6 rounded-lg shadow mb-10">
+      <h3 class="text-xl font-semibold text-primary mb-4">Recent Activity</h3>
+      <ul class="divide-y divide-gray-200">
+        <li class="py-3 text-center text-sm text-gray-500">
+          No recent activity
+        </li>
+      </ul>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-col md:flex-row gap-4">
+      <a href="Invplan.html" class="flex-1 bg-accent text-white py-3 rounded-md text-center font-medium hover:bg-opacity-90 transition flex items-center justify-center pulse">
+        <i class="fas fa-chart-line mr-2"></i>Make an Investment
+      </a>
+      <a href="InvWithdraw.html" class="flex-1 bg-secondary text-white py-3 rounded-md text-center font-medium hover:bg-opacity-90 transition flex items-center justify-center" onclick="return checkWithdrawBalance()">
+        <i class="fas fa-wallet mr-2"></i>Withdraw Funds
+      </a>
+      <!-- <a href="InvDashLogin.html" class="flex-1 bg-primary text-white py-3 rounded-md text-center font-medium hover:bg-opacity-90 transition flex items-center justify-center"> -->
+            <a href="load.html" class="flex-1 bg-primary text-white py-3 rounded-md text-center font-medium hover:bg-opacity-90 transition flex items-center justify-center">
+
+        <i class="fas fa-user-plus mr-2"></i>Refer Friends
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-primary text-white py-8 mt-10">
+  <div class="container mx-auto px-4">
+    <div class="flex flex-col md:flex-row justify-between items-center">
+      <!-- <div class="mb-4 md:mb-0">
+        <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mx-auto md:mx-0">
+      </div> -->
+      <div class="text-center md:text-right">
+        <p class="text-white text-opacity-80">&copy; 2023 CapitaNova. All rights reserved.</p>
+        <div class="text-xs text-white text-opacity-60 mt-1">
+          <a href="#" class="hover:underline">Privacy Policy</a> | <a href="#" class="hover:underline">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://tguqjfjhcuhussgsnyje.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function formatCurrency(value) {
+  return "R" + value.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, "$&,");
+}
+
+let liveStartTime = Date.now();
+let baseAmount = 0;
+let growthRatePerSecond = 0;
+let totalInvestedGlobal = 0;
+let allInvestmentsMatured = false;
+
+
+
+
+function updateLiveBalance() {
+  const elapsed = (Date.now() - liveStartTime) / 1000;
+  const liveBalance = baseAmount + (growthRatePerSecond * elapsed);
+  const growthPercent = totalInvestedGlobal > 0 
+    ? ((liveBalance - totalInvestedGlobal) / totalInvestedGlobal) * 100 
+    : 0;
+
+  document.querySelectorAll('.account-balance').forEach(el => {
+    el.textContent = formatCurrency(liveBalance);
+  });
+
+  document.querySelector('.investment-progress-label').textContent = `${growthPercent.toFixed(2)}%`;
+  document.querySelector('.investment-progress-amount').textContent = `${formatCurrency(liveBalance)} / ${formatCurrency(totalInvestedGlobal)}`;
+  document.querySelector('.investment-progress-bar').style.width = `${Math.min(growthPercent, 100)}%`;
+}
+
+
+async function loadDashboard() {
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (!session || error) {
+    alert("You are not logged in. Redirecting...");
+    window.location.href = "InvLogin.html";
+    return;
+  }
+
+  const { data: userData, error: userError } = await supabase
+    .from('users')
+    .select('full_name, balance')
+    .eq('id', session.user.id)
+    .single();
+
+  document.getElementById('welcomeName').textContent = userData.full_name || "Investor";
+  document.querySelectorAll('.account-balance').forEach(el => el.textContent = formatCurrency(userData.balance || 0));
+}
+
+
+async function loadInvestments() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+
+  const { data: investments, error } = await supabase
+  .from('investments')
+  .select('*')
+  .eq('user_id', session.user.id)
+  .eq('status', 'active'); // Only show verified investments
+
+
+  const container = document.getElementById('activeInvestments');
+  const totalInvestedEl = document.getElementById('totalInvested');
+
+  if (error || !investments.length) {
+    container.innerHTML = `<p class="text-center py-8 text-gray-500">You have no active investments yet.</p>`;
+    totalInvestedEl.textContent = formatCurrency(0);
+    allInvestmentsMatured = false; // no investments so cannot withdraw
+    return;
+  }
+
+  let totalInvested = 0;
+  let totalCurrentValue = 0;
+  let totalGrowthPerSec = 0;
+  let maturedCount = 0; // count matured investments
+
+  container.innerHTML = '';
+
+  const now = new Date();
+
+  investments.forEach(inv => {
+    totalInvested += inv.amount;
+
+    const start = new Date(inv.start_date);
+    const end = new Date(start);
+    end.setDate(start.getDate() + inv.duration_days);
+
+    const totalDurationSec = (end - start) / 1000;
+    const payout = inv.amount + (inv.amount * (inv.roi / 100));
+    const growthPerSecond = (payout - inv.amount) / totalDurationSec;
+    const secondsElapsed = Math.min((now - start) / 1000, totalDurationSec);
+
+    const currentValue = inv.amount + (growthPerSecond * secondsElapsed);
+
+    totalCurrentValue += currentValue;
+    totalGrowthPerSec += growthPerSecond;
+
+    const remaining = Math.max(end - now, 0);
+    const percentComplete = Math.round((now - start) / (end - start) * 100);
+    const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+
+    if (remaining === 0) {
+    maturedCount++; // This investment is matured
+    }
+
+    container.innerHTML += `
+      <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+          <div class="mb-4 md:mb-0">
+            <h3 class="font-bold text-lg">${inv.plan_name}</h3>
+            <p class="text-gray-600">Invested: R${inv.amount} | ROI: ${inv.roi}%</p>
+          </div>
+          <div class="flex items-center">
+            <div class="mr-6">
+              <p class="text-sm text-gray-500">Time Remaining</p>
+              <p class="font-bold">${days} days ${hours} hours</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Estimated Payout</p>
+              <p class="font-bold text-secondary">R${payout.toFixed(2)}</p>
+            </div>
+          </div>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mt-3">
+          <div class="bg-accent h-2.5 rounded-full" style="width: ${percentComplete}%"></div>
+        </div>
+      </div>
+    `;
+  });
+
+ totalInvestedGlobal = totalInvested;
+totalInvestedEl.textContent = formatCurrency(totalInvested);
+baseAmount = totalCurrentValue;
+growthRatePerSecond = totalGrowthPerSec;
+liveStartTime = Date.now();
+
+
+
+updateLiveBalance(); // <-- update once immediately before interval starts
+setInterval(updateLiveBalance, 1000);
+
+}
+function checkWithdrawBalance() {
+  const balanceText = document.querySelector('.account-balance').textContent;
+  const balance = parseFloat(balanceText.replace(/[^0-9.-]+/g, ""));
+
+  if (balance <= 0) {
+    alert("You have no funds available to withdraw.");
+    return false;
+  }
+
+  // if (!allInvestmentsMatured) {
+  //   alert("You can only withdraw after investment has matured.");
+  //   return false;
+  // }
+
+  // Redirect since all matured
+  window.location.href = "InvWithdraw.html";
+  return true;
+}
+
+
+window.onload = async () => {
+  await loadDashboard();
+  await loadInvestments();
+};
+</script>
+</body>
+</html>

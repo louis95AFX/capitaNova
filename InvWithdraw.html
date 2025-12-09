@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Withdraw Funds | CapitaNova</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+
+<!-- Header -->
+<header class="bg-white shadow-md">
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center">
+      <a href="index.html" class="flex items-center">
+  <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+  <span class="text-xl font-bold text-dark">CapitaNova</span>
+</a>
+
+    </div>
+    <a href="InvDashboard.html" class="bg-accent text-white px-4 py-2 rounded-md hover:bg-opacity-90 transition flex items-center">
+      <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+    </a>
+  </div>
+</header>
+
+<!-- Balance Display -->
+<div class="mb-6 p-4 bg-green-100 text-green-900 rounded-md text-center font-semibold text-lg" id="balanceDisplay">
+  Loading wallet balance...
+</div>
+
+<!-- Withdrawal Form -->
+<form id="withdrawForm" onsubmit="handleWithdraw(event)" class="max-w-xl mx-auto bg-white p-6 rounded shadow">
+  <!-- Bank Selection -->
+  <div class="mb-4">
+    <label class="block text-gray-700 mb-2">Select Bank</label>
+    <select id="bank" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required>
+      <option value="">-- Choose your bank --</option>
+      <option value="ABSA">ABSA</option>
+      <option value="Capitec">Capitec Bank</option>
+      <option value="FNB">First National Bank (FNB)</option>
+      <option value="Nedbank">Nedbank</option>
+      <option value="Standard Bank">Standard Bank</option>
+      <option value="TymeBank">TymeBank</option>
+      <option value="Investec">Investec</option>
+    </select>
+  </div>
+
+  <!-- Account Number -->
+  <div class="mb-4">
+    <label class="block text-gray-700 mb-2">Account Number</label>
+    <input
+      type="text"
+      id="accountNumber"
+      pattern="[0-9]+"
+      maxlength="20"
+      class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent"
+      required
+      title="Enter digits only, no spaces or special characters"
+    />
+    <p class="text-xs text-gray-500 mt-1">Enter account numbers only (no spaces or special characters)</p>
+  </div>
+
+  <!-- Amount to Withdraw -->
+  <div class="mb-4">
+    <label class="block text-gray-700 mb-2">Amount to Withdraw (ZAR)</label>
+    <input
+      type="number"
+      id="amount"
+      class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent"
+      min="1"
+      step="1"
+      required
+      aria-describedby="amountHelp"
+    />
+    <p id="amountHelp" class="text-xs text-gray-500 mt-1">Cannot exceed your available balance.</p>
+  </div>
+
+  <!-- Reinvestment Options (hidden by default) -->
+  <div id="reinvestOptions" class="mb-6 hidden">
+    <label class="block text-gray-700 mb-2">Select Reinvestment Plan for Remaining Balance</label>
+    <select
+      id="reinvestPlan"
+      class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent"
+    >
+      <option value="7">7 days (30% ROI)</option>
+      <option value="14">14 days (70% ROI)</option>
+      <option value="30">30 days (100% ROI)</option>
+    </select>
+    <p class="text-sm text-gray-600 mt-1">
+      Remaining balance after withdrawal will be reinvested automatically according to your chosen plan.
+    </p>
+  </div>
+
+  <!-- Submit -->
+  <button
+    type="submit"
+    id="submitBtn"
+    class="w-full bg-accent text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition flex justify-center items-center"
+  >
+    <i class="fas fa-paper-plane mr-2"></i> Submit Withdrawal
+  </button>
+
+  <div id="loadingIndicator" class="hidden text-center mt-2 text-accent">
+    <i class="fas fa-spinner fa-spin"></i> Processing...
+  </div>
+
+  <div id="successMsg" class="hidden mt-6 text-green-600 text-center font-medium"></div>
+</form>
+
+<!-- Confirmation Modal -->
+<div
+  id="confirmModal"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="bg-white rounded-lg max-w-md w-full p-6 space-y-4 shadow-lg">
+    <h3 class="text-xl font-bold">Confirm Withdrawal</h3>
+    <p id="confirmMessage" class="text-gray-700"></p>
+    <div class="flex justify-end space-x-4">
+      <button
+        id="cancelBtn"
+        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+        type="button"
+      >Cancel</button>
+      <button
+        id="confirmBtn"
+        class="px-4 py-2 bg-accent text-white rounded hover:bg-green-600"
+        type="button"
+      >Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const client = window.supabase.createClient('https://tguqjfjhcuhussgsnyje.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI');
+
+  const balanceDisplay = document.getElementById('balanceDisplay');
+  const amountInput = document.getElementById('amount');
+  const reinvestOptions = document.getElementById('reinvestOptions');
+  const withdrawForm = document.getElementById('withdrawForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const loadingIndicator = document.getElementById('loadingIndicator');
+  const successMsg = document.getElementById('successMsg');
+
+  const confirmModal = document.getElementById('confirmModal');
+  const confirmMessage = document.getElementById('confirmMessage');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const confirmBtn = document.getElementById('confirmBtn');
+
+  let currentBalance = 0;
+
+  // ✅ Load wallet balance
+  async function loadWalletBalance() {
+    try {
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError || !userData?.user?.id) throw new Error('Not authenticated.');
+      const userId = userData.user.id;
+
+      const { data: wallet, error: walletError } = await client
+        .from('wallets')
+        .select('balance')
+        .eq('user_id', userId)
+        .single();
+
+      if (walletError || !wallet) throw new Error('Wallet not found.');
+
+      currentBalance = parseFloat(wallet.balance);
+      balanceDisplay.textContent = `Your current wallet balance: R${currentBalance.toFixed(2)}`;
+    } catch (err) {
+      balanceDisplay.textContent = 'Error loading wallet balance.';
+      console.error(err);
+    }
+  }
+
+  // ✅ Show reinvest options only if partial withdrawal
+  amountInput.addEventListener('input', () => {
+    const amount = parseFloat(amountInput.value);
+    if (amount && amount < currentBalance) {
+      reinvestOptions.classList.remove('hidden');
+    } else {
+      reinvestOptions.classList.add('hidden');
+    }
+  });
+
+  // ✅ Withdrawal form submit
+  withdrawForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const bank = document.getElementById('bank').value;
+    const account = document.getElementById('accountNumber').value.trim();
+    const amount = parseFloat(amountInput.value);
+    const reinvestPlan = document.getElementById('reinvestPlan').value;
+
+    if (!bank) return alert('Please select a bank.');
+    if (!account.match(/^\d+$/)) return alert('Account must be digits only.');
+    if (isNaN(amount) || amount <= 0) return alert('Enter a valid amount.');
+    if (amount > currentBalance) return alert(`Amount exceeds balance of R${currentBalance.toFixed(2)}.`);
+
+    const partialWithdrawal = amount < currentBalance;
+    let message = `You are withdrawing R${amount.toFixed(2)}.`;
+    if (partialWithdrawal) {
+      const remaining = (currentBalance - amount).toFixed(2);
+      const roiText = { '7': '30%', '14': '70%', '30': '100%' }[reinvestPlan];
+      message += `\nRemaining R${remaining} will be reinvested at ${roiText} ROI for ${reinvestPlan} days.`;
+    }
+    message += '\n\nDo you want to proceed?';
+
+    confirmMessage.textContent = message;
+    confirmModal.classList.remove('hidden');
+    cancelBtn.onclick = () => confirmModal.classList.add('hidden');
+    confirmBtn.onclick = async () => {
+      confirmModal.classList.add('hidden');
+      await processWithdrawal(bank, account, amount, partialWithdrawal ? reinvestPlan : null);
+    };
+  });
+
+  // ✅ Process withdrawal + update DB balance
+  async function processWithdrawal(bank, account, amount, reinvestPlan) {
+    submitBtn.disabled = true;
+    loadingIndicator.classList.remove('hidden');
+    successMsg.classList.add('hidden');
+
+    try {
+      const { data: userData } = await client.auth.getUser();
+      const userId = userData.user.id;
+
+      // Get fresh balance
+      const { data: wallet } = await client
+        .from('wallets')
+        .select('balance')
+        .eq('user_id', userId)
+        .single();
+      const latestBalance = parseFloat(wallet.balance);
+      if (amount > latestBalance) throw new Error('Withdrawal exceeds balance.');
+
+      // Insert withdrawal record
+      await client.from('withdrawals').insert([{
+        user_id: userId,
+        amount,
+        bank_name: bank,
+        account_number: account,
+        requested_at: new Date().toISOString(),
+        status: 'pending'
+      }]);
+
+      // Update wallet balance
+      const newBalance = latestBalance - amount;
+      await client.from('wallets')
+        .update({ balance: newBalance, last_updated: new Date().toISOString() })
+        .eq('user_id', userId);
+
+      // Optional reinvestment
+      if (reinvestPlan) {
+        const roiMap = { 7: 30, 14: 70, 30: 100 };
+        await client.from('investments').insert([{
+          user_id: userId,
+          amount: newBalance,
+          roi: roiMap[reinvestPlan],
+          start_date: new Date().toISOString(),
+          duration_days: parseInt(reinvestPlan),
+          status: 'active'
+        }]);
+        successMsg.textContent = `Partial withdrawal done! Remaining R${newBalance.toFixed(2)} reinvested.`;
+      } else {
+        successMsg.textContent = 'Withdrawal successful!';
+      }
+
+      // ✅ Refresh balance immediately
+      await loadWalletBalance();
+      successMsg.classList.remove('hidden');
+    } catch (err) {
+      alert('Withdrawal failed: ' + err.message);
+    } finally {
+      submitBtn.disabled = false;
+      loadingIndicator.classList.add('hidden');
+    }
+  }
+
+  // ✅ Load balance on page load
+  window.addEventListener('DOMContentLoaded', loadWalletBalance);
+</script>
+
+
+</body>
+</html>

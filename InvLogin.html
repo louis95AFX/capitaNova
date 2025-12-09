@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapitaNova</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    .gradient-bg {
+      background: linear-gradient(135deg, #1a365d 0%, #2f855a 100%);
+    }
+  </style>
+</head>
+<body class="font-sans bg-gray-50">
+
+  <!-- Header/Navigation -->
+  <header class="bg-white shadow-md">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <!-- logo -->
+      <div class="flex-shrink-0 flex items-center">
+        <a href="index.html" class="flex items-center">
+  <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+  <span class="text-xl font-bold text-dark">CapitaNova</span>
+</a>
+      </div>
+      <!-- back button -->
+      <div class="flex items-center space-x-4">
+        <a href="javascript:history.back();" 
+           class="flex items-center bg-accent text-white px-4 py-2 rounded-md hover:bg-opacity-90 transition">
+          <i class="fas fa-arrow-left mr-2"></i>
+          Back
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Form -->
+  <section class="py-16">
+    <div class="container mx-auto px-4 max-w-md">
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="gradient-bg text-white py-4 px-6 text-center">
+          <h2 class="text-2xl font-bold">Welcome Back</h2>
+          <p class="text-white text-opacity-90">Access your investment dashboard</p>
+        </div>
+        <div class="p-6">
+          <form id="loginForm">
+            <div class="mb-4">
+              <label class="block text-gray-700 mb-2" for="email">Email Address</label>
+              <input type="email" id="email" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-accent" required>
+            </div>
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-2" for="password">Password</label>
+              <div class="relative">
+                <input type="password" id="password" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-accent" required>
+                <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600 hover:text-gray-800">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div class="text-right mt-2">
+              <a href="#" id="forgotPasswordLink" class="text-sm text-accent hover:underline">Forgot password?</a>
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-accent text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition">Login</button>
+          </form>
+          <div class="mt-4 text-center">
+            <p class="text-gray-600">Don't have an account? <a href="InvRegister.html" class="text-accent font-medium hover:underline">Register here</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent mb-4"></div>
+      <p class="text-gray-700">Logging in...</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white py-8">
+    <div class="container mx-auto px-4 text-center">
+      <p class="text-white text-opacity-80">© 2023 CapitaNova. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Supabase Login Script -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Password toggle functionality
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+
+    togglePassword.addEventListener('click', function () {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      this.querySelector('i').classList.toggle('fa-eye-slash');
+      this.querySelector('i').classList.toggle('fa-eye');
+    });
+
+    const SUPABASE_URL = 'https://tguqjfjhcuhussgsnyje.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI';
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Forgot Password logic
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    if (forgotPasswordLink) {
+      forgotPasswordLink.addEventListener('click', async function (e) {
+        e.preventDefault();
+        const email = prompt("Please enter your email address to reset your password:");
+        if (!email) return;
+
+        const { data, error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: 'https://www.capitanova.co.za/reset.html' // Replace with your actual reset page
+        });
+
+        if (error) {
+          alert("Failed to send password reset link: " + error.message);
+        } else {
+          alert("Password reset link sent! Please check your email.");
+        }
+      });
+    }
+
+    // Login logic
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      loadingOverlay.classList.remove('hidden');
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (authError) {
+        alert("Login failed: " + authError.message);
+        console.error(authError);
+        loadingOverlay.classList.add('hidden');
+        return;
+      }
+
+      const user = authData?.user;
+      if (!user) {
+        alert("Login failed: No user returned.");
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabaseClient
+        .from('profiles')
+        .select('full_name, phone')
+        .eq('id', user.id)
+        .single();
+
+      if (profileError) {
+        console.warn("Logged in, but failed to load profile info:", profileError.message);
+      } else {
+        localStorage.setItem('userProfile', JSON.stringify(profile));
+      }
+
+      loadingOverlay.classList.add('hidden');
+      alert("Login successful!");
+      window.location.href = "InvDashboard.html";
+    });
+  });
+</script>
+
+
+
+</body>
+</html>

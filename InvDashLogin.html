@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Affiliate Login | CapitaNova</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+  <script>
+    // ✅ Assign bcrypt from dcodeIO
+    const bcrypt = dcodeIO.bcrypt;
+  </script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1a365d',
+            secondary: '#2f855a',
+            accent: '#38a169',
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://tguqjfjhcuhussgsnyje.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRndXFqZmpoY3VodXNzZ3NueWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE4MTU1MzUsImV4cCI6MjA2NzM5MTUzNX0.LFp8LDx5zNnM-6eix_N1QUU17F9r_Jp7uEZoscCMYrI';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  </script>
+</head>
+
+<body class="bg-gray-100 font-sans">
+
+<header class="bg-white shadow-md">
+  <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="flex items-center">
+      <a href="index.html" class="flex items-center">
+  <img src="CapitaNova.png" alt="CapitaNova Logo" class="h-8 w-auto mr-2">
+  <span class="text-xl font-bold text-dark">CapitaNova</span>
+</a>
+
+    </div>
+    <a href="javascript:history.back();" class="text-accent hover:underline flex items-center">
+      <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
+  </div>
+</header>
+
+<section class="py-12">
+  <div class="container mx-auto px-4 max-w-md">
+    <div class="bg-white p-8 rounded-xl shadow-md">
+      <h2 class="text-2xl font-bold text-primary mb-6 text-center">Affiliate Login</h2>
+      <form id="loginForm">
+        <div class="mb-4">
+          <label for="email" class="block text-gray-700 mb-2">Email</label>
+          <input type="email" id="email" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required />
+        </div>
+        <div class="mb-6 relative">
+          <label for="password" class="block text-gray-700 mb-2">Password</label>
+          <div class="relative">
+            <input type="password" id="password" class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-accent" required />
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-accent">
+              <i id="eyeIcon" class="far fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="submitBtn" class="w-full bg-accent text-white py-3 rounded-md font-semibold hover:bg-opacity-90 transition flex justify-center items-center">
+          <span id="btnText">Log In</span>
+          <svg id="spinner" class="hidden w-5 h-5 ml-2 text-white animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </button>
+        <div class="mt-4 text-center">
+          <p class="text-gray-600">
+            Don't have an account? <a href="affiliate-registration.html" class="text-accent font-medium hover:underline">Register here</a>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white p-8 rounded-lg shadow-xl text-center">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto mb-4"></div>
+    <p class="text-gray-700 font-medium">Logging in...</p>
+  </div>
+</div>
+
+<script>
+  function togglePassword() {
+    const password = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    if (password.type === 'password') {
+      password.type = 'text';
+      eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      password.type = 'password';
+      eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+
+  function showError(field, message) {
+    const input = document.getElementById(field);
+    input.classList.add('border-red-500');
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'text-red-500 text-sm mt-1';
+    errorDiv.textContent = message;
+    input.parentNode.insertBefore(errorDiv, input.nextSibling);
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('#email, #password').forEach(el => {
+      el.classList.remove('border-red-500');
+      const nextSibling = el.nextSibling;
+      if (nextSibling && nextSibling.nodeType === 1 && nextSibling.className.includes('text-red-500')) {
+        nextSibling.remove();
+      }
+    });
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const spinner = document.getElementById('spinner');
+
+    if (!email) {
+      showError('email', 'Please enter your email');
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      showError('email', 'Please enter a valid email');
+      return;
+    }
+    if (!password) {
+      showError('password', 'Please enter your password');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    btnText.textContent = 'Logging in...';
+    spinner.classList.remove('hidden');
+    document.getElementById('loadingOverlay').classList.remove('hidden');
+
+    try {
+      const { data, error } = await supabase
+        .from('affiliates')
+        .select('id, full_name, email, phone, referral_code, password')
+        .eq('email', email)
+        .limit(1)
+        .single();
+
+      if (error || !data) {
+        showError('email', 'Affiliate not found');
+        console.error(error);
+        return;
+      }
+
+      const passwordMatch = bcrypt.compareSync(password, data.password);
+if (!passwordMatch) {
+  showError('password', 'Incorrect password');
+  return;
+}
+
+
+      // Save affiliate session
+      localStorage.setItem('affiliate', JSON.stringify(data));
+      
+      // Redirect after short delay to show success
+      setTimeout(() => {
+        window.location.href = 'InvAffDash.html';
+      }, 1000);
+    } catch (error) {
+      console.error('Login error:', error);
+      showError('email', 'An error occurred. Please try again.');
+    } finally {
+      submitBtn.disabled = false;
+      btnText.textContent = 'Log In';
+      spinner.classList.add('hidden');
+      document.getElementById('loadingOverlay').classList.add('hidden');
+    }
+  });
+</script>
+
+</body>
+</html>
